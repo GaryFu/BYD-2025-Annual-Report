@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: oklch(99% 0 0);
+  --color-foreground: oklch(20% 0.02 260);
+
+  --color-primary: oklch(50% 0.2 250); /* Deep Professional Blue */
+  --color-primary-foreground: oklch(100% 0 0);
+
+  --color-secondary: oklch(94% 0.01 260); /* Light Gray Backgrounds */
+  --color-secondary-foreground: oklch(40% 0.02 260);
+
+  --color-accent: oklch(65% 0.25 15); /* Orange for alerts/highlights */
+  --color-accent-foreground: oklch(100% 0 0);
+
+  --color-border: oklch(90% 0.01 260);
+  --color-ring: oklch(50% 0.2 250);
+
+  --color-card: oklch(100% 0 0);
+  --color-card-foreground: oklch(20% 0.02 260);
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 1rem;
+
+  --animate-fade-in: fade-in 0.3s ease-out;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
