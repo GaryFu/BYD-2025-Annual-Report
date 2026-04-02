@@ -314,78 +314,100 @@ const TechnologyView = () => (
 
 const App = () => {
   const [activeTab, setActiveTab] = useState('overview');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const navItems = [
+    { id: 'overview', label: '数据概览', icon: LayoutDashboard },
+    { id: 'financials', label: '财务深度解析', icon: BarChart3 },
+    { id: 'global', label: '全球出海战略', icon: Globe },
+    { id: 'technology', label: '技术护城河', icon: Cpu },
+  ];
+
+  const SidebarContent = () => (
+    <>
+      <div className="flex items-center gap-2 mb-8">
+        <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-primary-foreground font-bold text-xl shadow-lg shadow-primary/20">B</div>
+        <div className="flex flex-col">
+           <span className="font-bold text-lg tracking-tight leading-none">比亚迪财报</span>
+           <span className="text-[10px] text-secondary-foreground uppercase tracking-widest mt-1">Financial Intelligence</span>
+        </div>
+      </div>
+      <nav className="flex flex-col gap-2">
+        {navItems.map((item) => (
+          <button 
+            key={item.id}
+            onClick={() => {
+              setActiveTab(item.id);
+              setIsMobileMenuOpen(false);
+            }}
+            className={cn("flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all text-left", 
+              activeTab === item.id ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" : "text-secondary-foreground hover:bg-secondary")}
+          >
+            <item.icon size={20} /> {item.label}
+          </button>
+        ))}
+      </nav>
+      
+      <div className="mt-auto p-4 bg-secondary/50 rounded-2xl">
+         <p className="text-[10px] text-secondary-foreground uppercase tracking-widest font-bold mb-2">当前视角</p>
+         <div className="flex items-center gap-2 text-xs font-bold">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            2025 年度分析报告
+         </div>
+      </div>
+    </>
+  );
 
   return (
-    <div className="min-h-screen bg-background flex">
-      {/* 侧边栏 */}
+    <div className="min-h-screen bg-background flex flex-col lg:flex-row">
+      {/* 移动端导覆盖层 */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)} />
+          <aside className="absolute left-0 top-0 bottom-0 w-72 bg-card p-6 border-r border-border shadow-2xl animate-fade-in flex flex-col">
+            <div className="flex justify-end mb-4">
+              <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 text-secondary-foreground">
+                <Globe size={24} className="rotate-45" /> {/* Close icon fallback or use a proper X */}
+              </button>
+            </div>
+            <SidebarContent />
+          </aside>
+        </div>
+      )}
+
+      {/* 桌面端侧边栏 */}
       <aside className="w-64 border-r border-border p-6 flex-col gap-8 hidden lg:flex sticky top-0 h-screen bg-card">
-        <div className="flex items-center gap-2 mb-8">
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-primary-foreground font-bold text-xl shadow-lg shadow-primary/20">B</div>
-          <div className="flex flex-col">
-             <span className="font-bold text-lg tracking-tight leading-none">比亚迪财报</span>
-             <span className="text-[10px] text-secondary-foreground uppercase tracking-widest mt-1">Financial Intelligence</span>
-          </div>
-        </div>
-        <nav className="flex flex-col gap-2">
-          <button 
-            onClick={() => setActiveTab('overview')}
-            className={cn("flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all", 
-              activeTab === 'overview' ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" : "text-secondary-foreground hover:bg-secondary")}
-          >
-            <LayoutDashboard size={20} /> 数据概览
-          </button>
-          <button 
-            onClick={() => setActiveTab('financials')}
-            className={cn("flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all", 
-              activeTab === 'financials' ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" : "text-secondary-foreground hover:bg-secondary")}
-          >
-            <BarChart3 size={20} /> 财务深度解析
-          </button>
-          <button 
-            onClick={() => setActiveTab('global')}
-            className={cn("flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all", 
-              activeTab === 'global' ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" : "text-secondary-foreground hover:bg-secondary")}
-          >
-            <Globe size={20} /> 全球出海战略
-          </button>
-          <button 
-            onClick={() => setActiveTab('technology')}
-            className={cn("flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all", 
-              activeTab === 'technology' ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" : "text-secondary-foreground hover:bg-secondary")}
-          >
-            <Cpu size={20} /> 技术护城河
-          </button>
-        </nav>
-        
-        <div className="mt-auto p-4 bg-secondary/50 rounded-2xl">
-           <p className="text-[10px] text-secondary-foreground uppercase tracking-widest font-bold mb-2">当前视角</p>
-           <div className="flex items-center gap-2 text-xs font-bold">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              2025 年度分析报告
-           </div>
-        </div>
+        <SidebarContent />
       </aside>
 
       {/* 主内容区 */}
-      <main className="flex-1 p-6 md:p-10 max-w-7xl mx-auto w-full">
+      <main className="flex-1 p-4 md:p-10 max-w-7xl mx-auto w-full">
         {/* 顶部标题栏 */}
-        <header className="flex justify-between items-center mb-10">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">比亚迪 2025 年度财报分析看板</h1>
-            <p className="text-secondary-foreground text-sm mt-1">报告周期：2025年1月1日 - 12月31日 (北京时间)</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <button className="p-2.5 text-secondary-foreground hover:bg-secondary rounded-xl transition-colors relative border border-border">
-              <Bell size={20} />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-card"></span>
+        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 md:mb-10">
+          <div className="flex items-center gap-4 w-full sm:w-auto">
+            <button 
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="p-2 lg:hidden border border-border rounded-xl bg-card text-secondary-foreground"
+            >
+              <LayoutDashboard size={24} />
             </button>
-            <div className="flex items-center gap-3 border border-border p-1.5 pr-4 rounded-xl bg-card shadow-sm">
-              <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center overflow-hidden border border-primary/20">
-                <User size={20} className="text-primary" />
+            <div>
+              <h1 className="text-xl md:text-3xl font-bold tracking-tight">比亚迪 2025 年度财报看板</h1>
+              <p className="text-secondary-foreground text-[10px] md:text-sm mt-1">报告周期：2025年 (北京时间)</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 md:gap-4 w-full sm:w-auto justify-end">
+            <button className="p-2 text-secondary-foreground hover:bg-secondary rounded-xl transition-colors relative border border-border">
+              <Bell size={18} />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-card"></span>
+            </button>
+            <div className="flex items-center gap-2 md:gap-3 border border-border p-1 md:p-1.5 pr-3 md:pr-4 rounded-xl bg-card shadow-sm">
+              <div className="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-primary/10 flex items-center justify-center overflow-hidden border border-primary/20">
+                <User size={18} className="text-primary" />
               </div>
               <div className="flex flex-col">
-                <span className="text-sm font-bold leading-none">分析师 A</span>
-                <span className="text-[10px] text-secondary-foreground mt-1">高级研究员</span>
+                <span className="text-xs md:text-sm font-bold leading-none">分析师 A</span>
+                <span className="text-[9px] md:text-[10px] text-secondary-foreground mt-1">高级研究员</span>
               </div>
             </div>
           </div>
