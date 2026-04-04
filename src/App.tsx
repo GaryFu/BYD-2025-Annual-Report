@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   BarChart, Bar, Line, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -8,9 +8,10 @@ import {
   TrendingUp, TrendingDown, DollarSign, Package, Globe, Cpu, 
   BarChart3, Activity, ShieldCheck, Zap,
   ArrowUpRight, ArrowDownRight, Bell, User, LayoutDashboard,
-  Wallet, Network, Ship
+  Wallet, Network, Ship, Camera, Check
 } from 'lucide-react';
 import { cn } from './lib/utils';
+import { domToBlob } from 'modern-screenshot';
 
 // --- 数据准备 (基于 OCR 内容) ---
 
@@ -315,6 +316,33 @@ const TechnologyView = () => (
 const App = () => {
   const [activeTab, setActiveTab] = useState('overview');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isCapturing, setIsCapturing] = useState(false);
+  const [captureSuccess, setCaptureSuccess] = useState(false);
+  const dashboardRef = useRef<HTMLElement>(null);
+
+  const handleCapture = async () => {
+    if (!dashboardRef.current || isCapturing) return;
+    
+    setIsCapturing(true);
+    try {
+      const blob = await domToBlob(dashboardRef.current, {
+        backgroundColor: '#f9fafb', // Matching background-background
+        scale: 2,
+      });
+      
+      if (blob) {
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': blob })
+        ]);
+        setCaptureSuccess(true);
+        setTimeout(() => setCaptureSuccess(false), 3000);
+      }
+    } catch (err) {
+      console.error('Failed to capture dashboard:', err);
+    } finally {
+      setIsCapturing(false);
+    }
+  };
 
   const navItems = [
     { id: 'overview', label: '数据概览', icon: LayoutDashboard },
@@ -350,9 +378,22 @@ const App = () => {
       
       <div className="mt-auto p-4 bg-secondary/50 rounded-2xl">
          <p className="text-[10px] text-secondary-foreground uppercase tracking-widest font-bold mb-2">当前视角</p>
-         <div className="flex items-center gap-2 text-xs font-bold">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            2025 年度分析报告
+         <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold">
+               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+               2025 年度分析报告
+            </div>
+            <button 
+              onClick={handleCapture}
+              disabled={isCapturing}
+              className={cn(
+                "p-1.5 rounded-lg transition-all duration-300 opacity-20 hover:opacity-100 hover:bg-background/50",
+                captureSuccess ? "text-green-600 opacity-100" : "text-secondary-foreground"
+              )}
+              title="截图并复制"
+            >
+              {captureSuccess ? <Check size={14} /> : <Camera size={14} />}
+            </button>
          </div>
       </div>
     </>
@@ -381,7 +422,7 @@ const App = () => {
       </aside>
 
       {/* 主内容区 */}
-      <main className="flex-1 p-4 md:p-10 max-w-7xl mx-auto w-full">
+      <main ref={dashboardRef} className="flex-1 p-4 md:p-10 max-w-7xl mx-auto w-full bg-background">
         {/* 顶部标题栏 */}
         <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 md:mb-10">
           <div className="flex items-center gap-4 w-full sm:w-auto">
